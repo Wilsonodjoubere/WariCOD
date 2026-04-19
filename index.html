@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wari COD — Plateforme Closeuses</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0f0e;
+  --bg2: #151918;
+  --bg3: #1c211f;
+  --bg4: #232a27;
+  --green: #00c87a;
+  --green-dim: #00c87a22;
+  --green-mid: #00c87a55;
+  --amber: #f5a623;
+  --amber-dim: #f5a62322;
+  --red: #ff4d4d;
+  --red-dim: #ff4d4d22;
+  --blue: #4d9fff;
+  --blue-dim: #4d9fff22;
+  --text: #eef2f0;
+  --text2: #8a9e96;
+  --text3: #526059;
+  --border: #1e2b26;
+  --border2: #2a3d36;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+/* TOPBAR */
+.topbar { display: flex; align-items: center; justify-content: space-between; padding: 0 1.5rem; height: 56px; background: var(--bg2); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark { width: 32px; height: 32px; background: var(--green); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.brand-mark svg { width: 18px; height: 18px; fill: #0d0f0e; }
+.brand-name { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; color: var(--text); letter-spacing: -0.3px; }
+.brand-name span { color: var(--green); }
+.view-toggle { display: flex; background: var(--bg3); border-radius: 20px; padding: 3px; border: 1px solid var(--border); }
+.vt-btn { font-size: 12px; padding: 5px 16px; border-radius: 16px; border: none; background: transparent; color: var(--text2); cursor: pointer; font-family: 'DM Sans', sans-serif; font-weight: 500; transition: all 0.2s; }
+.vt-btn.active { background: var(--green); color: #0d0f0e; }
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+.notif { position: relative; width: 34px; height: 34px; border-radius: 8px; background: var(--bg3); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.notif svg { width: 16px; height: 16px; fill: var(--text2); }
+.notif-dot { position: absolute; top: 6px; right: 6px; width: 7px; height: 7px; background: var(--red); border-radius: 50%; border: 1.5px solid var(--bg2); }
+.avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--green-dim); border: 1.5px solid var(--green-mid); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; color: var(--green); }
+
+/* LAYOUT */
+.app { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 56px); }
+.sidebar { background: var(--bg2); border-right: 1px solid var(--border); padding: 1rem 0; }
+.main { padding: 1.5rem; overflow-y: auto; }
+
+/* SIDEBAR */
+.sidebar-section { padding: 0 0.75rem; margin-bottom: 0.25rem; }
+.sidebar-label { font-size: 9px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 1.2px; padding: 0 0.75rem; margin-bottom: 6px; margin-top: 1rem; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: var(--radius-sm); cursor: pointer; transition: all 0.15s; color: var(--text2); font-size: 13px; font-weight: 400; }
+.nav-item:hover { background: var(--bg3); color: var(--text); }
+.nav-item.active { background: var(--green-dim); color: var(--green); }
+.nav-item svg { width: 15px; height: 15px; fill: currentColor; flex-shrink: 0; }
+.nav-badge { margin-left: auto; font-size: 10px; background: var(--red); color: white; padding: 1px 6px; border-radius: 10px; font-weight: 500; }
+.nav-badge.green { background: var(--green-dim); color: var(--green); }
+.sidebar-divider { height: 1px; background: var(--border); margin: 0.75rem 1rem; }
+
+/* PAGES */
+.page { display: none; }
+.page.active { display: block; }
+
+/* PAGE HEADER */
+.page-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 12px; }
+.page-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; color: var(--text); }
+.page-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+/* KPI STRIP */
+.kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.25rem; }
+.kpi-card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+.kpi-label { font-size: 10px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
+.kpi-val { font-family: 'Syne', sans-serif; font-size: 24px; font-weight: 700; color: var(--text); }
+.kpi-delta { font-size: 11px; margin-top: 4px; }
+.delta-up { color: var(--green); }
+.delta-down { color: var(--red); }
+.delta-warn { color: var(--amber); }
+
+/* CARDS */
+.card { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; }
+.card-title { font-size: 11px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 14px; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+
+/* LEAD ROWS */
+.lead-queue { display: flex; flex-direction: column; gap: 8px; }
+.lead-row { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 16px; display: grid; grid-template-columns: minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) auto; gap: 12px; align-items: center; transition: border-color 0.2s; cursor: pointer; }
+.lead-row:hover { border-color: var(--border2); }
+.lead-row.urgent { border-left: 3px solid var(--red); }
+.lead-row.warm { border-left: 3px solid var(--amber); }
+.lead-row.normal { border-left: 3px solid var(--border); }
+.lead-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.lead-product { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.lead-amount { font-size: 13px; font-weight: 500; color: var(--text); }
+.lead-city { font-size: 11px; color: var(--text2); margin-top: 1px; }
+.status-pill { font-size: 10px; padding: 3px 10px; border-radius: 20px; font-weight: 500; display: inline-block; }
+.sp-new { background: var(--blue-dim); color: var(--blue); }
+.sp-urgent { background: var(--red-dim); color: var(--red); }
+.sp-recall { background: var(--amber-dim); color: var(--amber); }
+.sp-confirmed { background: var(--green-dim); color: var(--green); }
+.sp-failed { background: var(--red-dim); color: var(--red); }
+.sp-delivered { background: var(--green-dim); color: var(--green); }
+.lead-time { font-size: 11px; color: var(--text2); }
+.lead-time.urgent { color: var(--red); font-weight: 500; }
+.call-btn { background: var(--green); color: #0d0f0e; border: none; border-radius: 8px; padding: 7px 16px; font-size: 12px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: opacity 0.15s; white-space: nowrap; }
+.call-btn:hover { opacity: 0.85; }
+.call-btn.secondary { background: var(--bg3); color: var(--text2); border: 1px solid var(--border2); }
+
+/* CLOSEUSE SCORES */
+.closeuse-row { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(0,3fr) minmax(0,1fr) minmax(0,1fr); gap: 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+.closeuse-row:last-child { border-bottom: none; }
+.cl-name { font-size: 13px; font-weight: 500; color: var(--text); }
+.cl-role { font-size: 10px; color: var(--text2); }
+.bar-wrap { height: 5px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+.bar-green { background: var(--green); }
+.bar-amber { background: var(--amber); }
+.bar-red { background: var(--red); }
+.cl-rate { font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; }
+.cl-appels { font-size: 11px; color: var(--text2); text-align: right; }
+
+/* MODAL OVERLAY */
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 200; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: var(--bg2); border: 1px solid var(--border2); border-radius: 16px; padding: 1.5rem; width: 480px; max-width: 95vw; }
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; }
+.modal-title { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; color: var(--text); }
+.modal-close { width: 28px; height: 28px; border-radius: 6px; background: var(--bg3); border: 1px solid var(--border); cursor: pointer; display: flex; align-items: center; justify-content: center; color: var(--text2); font-size: 16px; }
+.modal-client { background: var(--bg3); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 1rem; }
+.mc-row-m { display: flex; justify-content: space-between; margin-bottom: 4px; }
+.mc-row-m:last-child { margin-bottom: 0; }
+.mc-key { font-size: 11px; color: var(--text2); }
+.mc-val { font-size: 12px; color: var(--text); font-weight: 500; }
+.script-box { background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius-sm); padding: 12px 14px; margin-bottom: 1rem; }
+.script-label { font-size: 10px; color: var(--green); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; font-weight: 500; }
+.script-text { font-size: 12px; color: var(--text); line-height: 1.6; }
+.result-btns { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 1rem; }
+.res-btn { padding: 10px 0; border-radius: var(--radius-sm); border: 1.5px solid; font-size: 12px; font-weight: 500; cursor: pointer; text-align: center; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+.res-btn.confirmed { border-color: var(--green); color: var(--green); background: var(--green-dim); }
+.res-btn.recall { border-color: var(--amber); color: var(--amber); background: var(--amber-dim); }
+.res-btn.failed { border-color: var(--red); color: var(--red); background: var(--red-dim); }
+.res-btn:hover { opacity: 0.8; }
+.res-btn.selected { opacity: 1; border-width: 2px; }
+.modal-notes { width: 100%; background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 12px; color: var(--text); font-family: 'DM Sans', sans-serif; resize: none; height: 70px; outline: none; }
+.modal-notes:focus { border-color: var(--green); }
+.modal-submit { width: 100%; margin-top: 10px; padding: 11px 0; background: var(--green); color: #0d0f0e; border: none; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: opacity 0.15s; }
+.modal-submit:hover { opacity: 0.85; }
+
+/* CHARTS */
+.mini-chart { height: 60px; display: flex; align-items: flex-end; gap: 4px; }
+.mini-bar { flex: 1; border-radius: 3px 3px 0 0; min-width: 6px; transition: height 0.8s ease; }
+
+/* ALERT BANNER */
+.alert-banner { background: var(--red-dim); border: 1px solid var(--red); border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 1rem; display: flex; align-items: center; gap: 10px; }
+.alert-banner svg { width: 14px; height: 14px; fill: var(--red); flex-shrink: 0; }
+.alert-text { font-size: 12px; color: var(--red); }
+
+/* RAPPORT SECTION */
+.rapport-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 1rem; }
+.rcard { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem; }
+.rcard-title { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+.motif-row { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+.motif-label { font-size: 11px; color: var(--text2); width: 100px; flex-shrink: 0; }
+.motif-bar-w { flex: 1; height: 5px; background: var(--bg3); border-radius: 3px; overflow: hidden; }
+.motif-bar-f { height: 100%; border-radius: 3px; background: var(--red); }
+.motif-pct { font-size: 10px; color: var(--text2); min-width: 28px; text-align: right; }
+
+/* TABS */
+.tab-bar { display: flex; gap: 4px; margin-bottom: 1.25rem; }
+.tab-btn { font-size: 12px; padding: 6px 16px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--text2); cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all 0.15s; }
+.tab-btn.active { background: var(--green); color: #0d0f0e; border-color: transparent; font-weight: 500; }
+
+/* LIVE DOT */
+.live-dot { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--green); }
+.live-dot::before { content: ''; width: 6px; height: 6px; background: var(--green); border-radius: 50%; display: inline-block; animation: pulse 1.5s infinite; }
+@keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.3;} }
+
+/* EMPTY STATE */
+.empty { text-align: center; padding: 2.5rem 1rem; color: var(--text2); }
+.empty svg { width: 36px; height: 36px; fill: var(--text3); margin-bottom: 10px; }
+.empty-title { font-size: 13px; margin-bottom: 4px; }
+.empty-sub { font-size: 11px; }
+
+/* FORM ELEMENTS */
+select, input { background: var(--bg3); border: 1px solid var(--border2); border-radius: var(--radius-sm); color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 12px; padding: 6px 10px; outline: none; }
+select:focus, input:focus { border-color: var(--green); }
+select option { background: var(--bg2); }
+
+/* TOAST */
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--bg2); border: 1px solid var(--green); border-radius: var(--radius-sm); padding: 12px 18px; font-size: 12px; color: var(--green); z-index: 300; transform: translateY(80px); opacity: 0; transition: all 0.3s; }
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* RESPONSIVE DETAIL */
+.fb-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
+.fb-row:last-child { border-bottom: none; }
+.fb-label { color: var(--text2); }
+.fb-val { color: var(--text); font-weight: 500; }
+.fb-val.good { color: var(--green); }
+.fb-val.bad { color: var(--red); }
+.fb-val.warn { color: var(--amber); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-mark"><svg viewBox="0 0 24 24"><path d="M3.9 12c0-1.71 1.39-3.1 3.1-3.1h4V7H7c-2.76 0-5 2.24-5 5s2.24 5 5 5h4v-1.9H7c-1.71 0-3.1-1.39-3.1-3.1zM8 13h8v-2H8v2zm9-6h-4v1.9h4c1.71 0 3.1 1.39 3.1 3.1s-1.39 3.1-3.1 3.1h-4V17h4c2.76 0 5-2.24 5-5s-2.24-5-5-5z"/></svg></div>
+    <div class="brand-name">Wari<span>COD</span></div>
+  </div>
+  <div class="view-toggle">
+    <button class="vt-btn active" onclick="switchView('closeuse')">Vue Closeuse</button>
+    <button class="vt-btn" onclick="switchView('marchand')">Vue Marchand</button>
+  </div>
+  <div class="topbar-right">
+    <div class="notif">
+      <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
+      <div class="notif-dot"></div>
+    </div>
+    <div class="avatar" id="avatarInitials">FS</div>
+  </div>
+</div>
+
+<div class="app">
+  <!-- SIDEBAR CLOSEUSE -->
+  <div class="sidebar" id="sidebar-closeuse">
+    <div class="sidebar-label">Closeuse</div>
+    <div class="sidebar-section">
+      <div class="nav-item active" onclick="showPage('queue')">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg>
+        File d'appels
+        <span class="nav-badge" id="queueBadge">12</span>
+      </div>
+      <div class="nav-item" onclick="showPage('recalls')">
+        <svg viewBox="0 0 24 24"><path d="M20.01 15.38c-1.23 0-2.42-.2-3.53-.56-.35-.12-.74-.03-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z"/></svg>
+        Rappels
+        <span class="nav-badge" id="recallBadge">4</span>
+      </div>
+      <div class="nav-item" onclick="showPage('done')">
+        <svg viewBox="0 0 24 24"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41L9 16.17z"/></svg>
+        Terminés
+        <span class="nav-badge green" id="doneBadge">8</span>
+      </div>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-label">Mon profil</div>
+    <div class="sidebar-section">
+      <div class="nav-item" onclick="showPage('myscore')">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+        Mon score
+      </div>
+      <div class="nav-item" onclick="showPage('scripts')">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+        Scripts
+      </div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR MARCHAND -->
+  <div class="sidebar" id="sidebar-marchand" style="display:none;">
+    <div class="sidebar-label">Tableau de bord</div>
+    <div class="sidebar-section">
+      <div class="nav-item active" onclick="showPage('dashboard')">
+        <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        Vue globale
+      </div>
+      <div class="nav-item" onclick="showPage('closeuses')">
+        <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        Closeuses
+      </div>
+      <div class="nav-item" onclick="showPage('commandes')">
+        <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg>
+        Commandes
+        <span class="nav-badge" id="cmdBadge">3</span>
+      </div>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="sidebar-label">Performance</div>
+    <div class="sidebar-section">
+      <div class="nav-item" onclick="showPage('facebook')">
+        <svg viewBox="0 0 24 24"><path d="M5 3h14a2 2 0 012 2v14a2 2 0 01-2 2h-5v-7h2.5l.5-3H14V9.5c0-.8.4-1.5 1.5-1.5H17V5.5s-1-.2-2-.2c-2.5 0-4 1.5-4 4.3V11H8.5v3H11v7H5a2 2 0 01-2-2V5a2 2 0 012-2z"/></svg>
+        Facebook Ads
+      </div>
+      <div class="nav-item" onclick="showPage('rapports')">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l7.59-7.59L21 8l-9 9z"/></svg>
+        Rapports
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- PAGE: QUEUE (file d'appels closeuse) -->
+    <div class="page active" id="page-queue">
+      <div class="page-header">
+        <div>
+          <div class="page-title">File d'appels</div>
+          <div class="page-sub"><span class="live-dot">En direct</span> &nbsp;·&nbsp; Bonjour Fatou — 12 leads en attente</div>
+        </div>
+        <select onchange="filterLeads(this.value)">
+          <option value="all">Tous les leads</option>
+          <option value="urgent">Urgents d'abord</option>
+          <option value="high">Gros panier d'abord</option>
+        </select>
+      </div>
+
+      <div class="alert-banner">
+        <svg viewBox="0 0 24 24"><path d="M1 21L12 2l11 19H1zm11-3v-2h-2v2h2zm0-4V10h-2v4h2z"/></svg>
+        <div class="alert-text">3 leads attendent depuis plus de 15 minutes — rappel immédiat recommandé</div>
+      </div>
+
+      <div class="lead-queue" id="leadQueue">
+        <!-- filled by JS -->
+      </div>
+    </div>
+
+    <!-- PAGE: RECALLS -->
+    <div class="page" id="page-recalls">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Rappels programmés</div>
+          <div class="page-sub">4 clients à rappeler aujourd'hui</div>
+        </div>
+      </div>
+      <div class="lead-queue" id="recallQueue"></div>
+    </div>
+
+    <!-- PAGE: DONE -->
+    <div class="page" id="page-done">
+      <div class="page-header">
+        <div>
+          <div class="page-title">Appels terminés</div>
+          <div class="page-sub">Aujourd'hui · 8 appels traités</div>
+        </div>
+      </div>
+      <div class="kpi-strip" style="grid-template-columns:repeat(3,1fr);">
+        <div class="kpi-card"><div class="kpi-label">Confirmés</div><div class="kpi-val" style="color:var(--green);">5</div><div class="kpi-delta delta-up">62.5% taux</div></div>
+        <div class="kpi-card"><div class="kpi-label">Rappels</div><div class="kpi-val" style="color:var(--amber);">2</div><div class="kpi-delta delta-warn">pour plus tard</div></div>
+        <div class="kpi-card"><div class="kpi-label">Annulés</div><div class="kpi-val" style="color:var(--red);">1</div><div class="kpi-delta delta-down">faux numéro</div></div>
+      </div>
+      <div class="lead-queue" id="doneQueue"></div>
+    </div>
+
+    <!-- PAGE: MON SCORE -->
+    <div class="page" id="page-myscore">
+      <div class="page-header">
+        <div><div class="page-title">Mon score ce mois</div><div class="page-sub">Fatou Sow · Avril 2026</div></div>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-card"><div class="kpi-label">Taux confirmation</div><div class="kpi-val" style="color:var(--green);">78%</div><div class="kpi-delta delta-up">▲ +4pt vs mars</div></div>
+        <div class="kpi-card"><div class="kpi-label">Appels passés</div><div class="kpi-val">142</div><div class="kpi-delta delta-up">▲ +18 vs mars</div></div>
+        <div class="kpi-card"><div class="kpi-label">Délai moyen</div><div class="kpi-val">6min</div><div class="kpi-delta delta-up">▲ Excellent</div></div>
+        <div class="kpi-card"><div class="kpi-label">Classement</div><div class="kpi-val">#1</div><div class="kpi-delta delta-up">sur 4 closeuses</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Performance semaine par semaine</div>
+          <div class="mini-chart" id="myScoreChart"></div>
+          <div style="display:flex;justify-content:space-between;margin-top:6px;">
+            <span style="font-size:10px;color:var(--text2);">S1</span>
+            <span style="font-size:10px;color:var(--text2);">S2</span>
+            <span style="font-size:10px;color:var(--text2);">S3</span>
+            <span style="font-size:10px;color:var(--text2);">S4</span>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Motifs d'annulation</div>
+          <div class="motif-row"><div class="motif-label">Pas répondu</div><div class="motif-bar-w"><div class="motif-bar-f" style="width:45%;"></div></div><div class="motif-pct">45%</div></div>
+          <div class="motif-row"><div class="motif-label">Annulé client</div><div class="motif-bar-w"><div class="motif-bar-f" style="width:30%;background:var(--amber);"></div></div><div class="motif-pct">30%</div></div>
+          <div class="motif-row"><div class="motif-label">Faux numéro</div><div class="motif-bar-w"><div class="motif-bar-f" style="width:15%;"></div></div><div class="motif-pct">15%</div></div>
+          <div class="motif-row"><div class="motif-label">Hors zone</div><div class="motif-bar-w"><div class="motif-bar-f" style="width:10%;background:var(--blue);"></div></div><div class="motif-pct">10%</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: SCRIPTS -->
+    <div class="page" id="page-scripts">
+      <div class="page-header">
+        <div><div class="page-title">Scripts d'appel</div><div class="page-sub">Guides pour chaque situation</div></div>
+      </div>
+      <div class="tab-bar">
+        <button class="tab-btn active">Ouverture</button>
+        <button class="tab-btn">Objections</button>
+        <button class="tab-btn">Confirmation</button>
+      </div>
+      <div class="card" style="margin-bottom:10px;">
+        <div class="card-title" style="color:var(--green);">Script d'ouverture — appel entrant</div>
+        <div style="font-size:13px;color:var(--text);line-height:1.8;background:var(--bg3);border-radius:var(--radius-sm);padding:14px 16px;">
+          "Bonjour, je suis <strong style="color:var(--green);">[votre prénom]</strong>, je vous appelle de la boutique <strong style="color:var(--green);">[nom boutique]</strong> concernant votre commande de <strong style="color:var(--green);">[produit]</strong>.<br><br>
+          Votre commande est bien enregistrée. Je vous appelle juste pour confirmer l'adresse de livraison et vous donner les détails.<br><br>
+          Vous êtes toujours intéressé(e) par la commande ?"
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:10px;">
+        <div class="card-title" style="color:var(--amber);">Objection : "C'est trop cher"</div>
+        <div style="font-size:13px;color:var(--text);line-height:1.8;background:var(--bg3);border-radius:var(--radius-sm);padding:14px 16px;">
+          "Je comprends tout à fait. Ce produit coûte <strong style="color:var(--amber);">[prix]</strong> FCFA livraison incluse — vous ne payez rien d'avance.<br><br>
+          Ce que nos clients apprécient le plus, c'est <strong style="color:var(--amber);">[bénéfice principal]</strong>. Et vous payez seulement quand le livreur arrive chez vous."
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:var(--blue);">Objection : "Je dois réfléchir"</div>
+        <div style="font-size:13px;color:var(--text);line-height:1.8;background:var(--bg3);border-radius:var(--radius-sm);padding:14px 16px;">
+          "Bien sûr, pas de problème. Je peux vous rappeler quand vous préférez — demain matin ou en fin de journée ?<br><br>
+          Je note votre commande en attente et je vous recontacte à l'heure qui vous arrange."
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: DASHBOARD MARCHAND -->
+    <div class="page" id="page-dashboard">
+      <div class="page-header">
+        <div><div class="page-title">Vue globale</div><div class="page-sub"><span class="live-dot">En direct</span> &nbsp;·&nbsp; Aujourd'hui · 19 Avril 2026</div></div>
+        <select>
+          <option>Aujourd'hui</option>
+          <option>Cette semaine</option>
+          <option selected>Ce mois</option>
+        </select>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-card"><div class="kpi-label">Leads reçus</div><div class="kpi-val">347</div><div class="kpi-delta delta-up">▲ +23% vs mars</div></div>
+        <div class="kpi-card"><div class="kpi-label">Confirmés</div><div class="kpi-val" style="color:var(--green);">241</div><div class="kpi-delta delta-up">▲ 69.5% taux</div></div>
+        <div class="kpi-card"><div class="kpi-label">Livrés</div><div class="kpi-val">198</div><div class="kpi-delta delta-up">▲ 82% livraison</div></div>
+        <div class="kpi-card"><div class="kpi-label">Faux leads</div><div class="kpi-val" style="color:var(--red);">18%</div><div class="kpi-delta delta-down">▼ était 41% avant</div></div>
+      </div>
+
+      <div class="alert-banner">
+        <svg viewBox="0 0 24 24"><path d="M1 21L12 2l11 19H1zm11-3v-2h-2v2h2zm0-4V10h-2v4h2z"/></svg>
+        <div class="alert-text">Kadiatou K. — taux de confirmation à 38% cette semaine. Intervention recommandée.</div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Leads par heure — aujourd'hui</div>
+          <div style="display:flex;align-items:flex-end;gap:5px;height:80px;margin-bottom:6px;" id="hourChart"></div>
+          <div style="font-size:10px;color:var(--text2);">Pic : 18h–21h · Meilleur créneau d'appel</div>
+        </div>
+        <div class="card">
+          <div class="card-title">Résultats d'appels ce mois</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;gap:10px;"><div style="width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;"></div><div style="flex:1;font-size:12px;color:var(--text);">Confirmés</div><div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--green);">241 <span style="font-size:11px;font-weight:400;color:var(--text2);">69.5%</span></div></div>
+            <div style="display:flex;align-items:center;gap:10px;"><div style="width:8px;height:8px;border-radius:50%;background:var(--amber);flex-shrink:0;"></div><div style="flex:1;font-size:12px;color:var(--text);">Rappels en cours</div><div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--amber);">43 <span style="font-size:11px;font-weight:400;color:var(--text2);">12.4%</span></div></div>
+            <div style="display:flex;align-items:center;gap:10px;"><div style="width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0;"></div><div style="flex:1;font-size:12px;color:var(--text);">Annulés / faux</div><div style="font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--red);">63 <span style="font-size:11px;font-weight:400;color:var(--text2);">18.1%</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: CLOSEUSES -->
+    <div class="page" id="page-closeuses">
+      <div class="page-header">
+        <div><div class="page-title">Équipe closeuses</div><div class="page-sub">4 closeuses · Classement Avril 2026</div></div>
+      </div>
+      <div class="card" style="margin-bottom:10px;">
+        <div class="card-title">Classement du mois</div>
+        <div id="closeusesRanking"></div>
+      </div>
+      <div class="three-col">
+        <div class="card">
+          <div class="card-title">Délai moyen avant appel</div>
+          <div class="fb-row"><div class="fb-label">Fatou S.</div><div class="fb-val good">4 min</div></div>
+          <div class="fb-row"><div class="fb-label">Rokhaya D.</div><div class="fb-val good">6 min</div></div>
+          <div class="fb-row"><div class="fb-label">Mariama B.</div><div class="fb-val warn">18 min</div></div>
+          <div class="fb-row"><div class="fb-label">Kadiatou K.</div><div class="fb-val bad">34 min</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Durée moy. par appel</div>
+          <div class="fb-row"><div class="fb-label">Fatou S.</div><div class="fb-val">3m 12s</div></div>
+          <div class="fb-row"><div class="fb-label">Rokhaya D.</div><div class="fb-val">2m 58s</div></div>
+          <div class="fb-row"><div class="fb-label">Mariama B.</div><div class="fb-val">4m 40s</div></div>
+          <div class="fb-row"><div class="fb-label">Kadiatou K.</div><div class="fb-val warn">1m 20s</div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Appels / jour en moy.</div>
+          <div class="fb-row"><div class="fb-label">Fatou S.</div><div class="fb-val good">7.1</div></div>
+          <div class="fb-row"><div class="fb-label">Rokhaya D.</div><div class="fb-val good">6.4</div></div>
+          <div class="fb-row"><div class="fb-label">Mariama B.</div><div class="fb-val warn">4.9</div></div>
+          <div class="fb-row"><div class="fb-label">Kadiatou K.</div><div class="fb-val bad">4.2</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: COMMANDES -->
+    <div class="page" id="page-commandes">
+      <div class="page-header">
+        <div><div class="page-title">Commandes</div><div class="page-sub">Suivi de toutes les commandes</div></div>
+        <div style="display:flex;gap:8px;">
+          <select><option>Tous statuts</option><option>Confirmé</option><option>En livraison</option><option>Livré</option><option>Annulé</option></select>
+        </div>
+      </div>
+      <div class="lead-queue" id="allCommandes"></div>
+    </div>
+
+    <!-- PAGE: FACEBOOK ADS -->
+    <div class="page" id="page-facebook">
+      <div class="page-header">
+        <div><div class="page-title">Facebook Ads</div><div class="page-sub">Vrai coût par livraison confirmée</div></div>
+      </div>
+      <div class="kpi-strip">
+        <div class="kpi-card"><div class="kpi-label">Dépense totale</div><div class="kpi-val">842k F</div><div class="kpi-delta">Ce mois</div></div>
+        <div class="kpi-card"><div class="kpi-label">Coût / lead</div><div class="kpi-val">2 428 F</div><div class="kpi-delta delta-warn">Affiché agence</div></div>
+        <div class="kpi-card"><div class="kpi-label">Coût / livré réel</div><div class="kpi-val" style="color:var(--green);">4 252 F</div><div class="kpi-delta delta-up">Vrai chiffre</div></div>
+        <div class="kpi-card"><div class="kpi-label">ROAS réel</div><div class="kpi-val">3.8×</div><div class="kpi-delta delta-up">▲ Objectif 4×</div></div>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-title">Performance par campagne</div>
+          <div class="fb-row" style="font-size:10px;color:var(--text2);">
+            <div>Campagne</div><div style="display:flex;gap:24px;"><span>Leads</span><span>Conf.</span><span>ROAS réel</span></div>
+          </div>
+          <div class="fb-row"><div class="fb-label">Retargeting panier</div><div style="display:flex;gap:12px;align-items:center;"><span class="fb-val">87</span><span class="fb-val good">81%</span><span class="fb-val good">5.8×</span></div></div>
+          <div class="fb-row"><div class="fb-label">Lookalike 1% Dakar</div><div style="display:flex;gap:12px;align-items:center;"><span class="fb-val">124</span><span class="fb-val good">72%</span><span class="fb-val good">4.2×</span></div></div>
+          <div class="fb-row"><div class="fb-label">Notoriété Abidjan</div><div style="display:flex;gap:12px;align-items:center;"><span class="fb-val">76</span><span class="fb-val warn">54%</span><span class="fb-val warn">2.1×</span></div></div>
+          <div class="fb-row"><div class="fb-label">Intérêts larges Mali</div><div style="display:flex;gap:12px;align-items:center;"><span class="fb-val">60</span><span class="fb-val bad">31%</span><span class="fb-val bad">1.1×</span></div></div>
+        </div>
+        <div class="card">
+          <div class="card-title">Recommandations IA</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="background:var(--red-dim);border:1px solid var(--red);border-radius:var(--radius-sm);padding:10px 12px;">
+              <div style="font-size:11px;font-weight:500;color:var(--red);margin-bottom:4px;">Couper immédiatement</div>
+              <div style="font-size:11px;color:var(--text2);">Intérêts larges Mali — ROAS 1.1×, 69% de faux leads. Économie : 180k F/mois.</div>
+            </div>
+            <div style="background:var(--green-dim);border:1px solid var(--green-mid);border-radius:var(--radius-sm);padding:10px 12px;">
+              <div style="font-size:11px;font-weight:500;color:var(--green);margin-bottom:4px;">Augmenter le budget</div>
+              <div style="font-size:11px;color:var(--text2);">Retargeting panier — ROAS 5.8×. Doubler le budget peut générer +340k F/mois.</div>
+            </div>
+            <div style="background:var(--amber-dim);border:1px solid var(--amber);border-radius:var(--radius-sm);padding:10px 12px;">
+              <div style="font-size:11px;font-weight:500;color:var(--amber);margin-bottom:4px;">Tester un nouveau format</div>
+              <div style="font-size:11px;color:var(--text2);">Créatif vidéo en wolof — CTR estimé 2.4× supérieur aux images statiques actuelles.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: RAPPORTS -->
+    <div class="page" id="page-rapports">
+      <div class="page-header">
+        <div><div class="page-title">Rapport mensuel</div><div class="page-sub">Avril 2026 — synthèse automatique</div></div>
+        <button style="background:var(--green);color:#0d0f0e;border:none;border-radius:8px;padding:8px 16px;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;" onclick="showToast('Rapport envoyé sur WhatsApp')">Envoyer sur WhatsApp</button>
+      </div>
+      <div class="rapport-grid">
+        <div class="rcard">
+          <div class="rcard-title">Leads & conversion</div>
+          <div class="fb-row"><div class="fb-label">Leads totaux</div><div class="fb-val">347</div></div>
+          <div class="fb-row"><div class="fb-label">Taux confirmation</div><div class="fb-val good">69.5%</div></div>
+          <div class="fb-row"><div class="fb-label">Taux livraison</div><div class="fb-val good">82%</div></div>
+          <div class="fb-row"><div class="fb-label">Faux leads</div><div class="fb-val bad">18%</div></div>
+        </div>
+        <div class="rcard">
+          <div class="rcard-title">Finances</div>
+          <div class="fb-row"><div class="fb-label">Revenu livré</div><div class="fb-val good">15.2M F</div></div>
+          <div class="fb-row"><div class="fb-label">Dépense pub</div><div class="fb-val">842k F</div></div>
+          <div class="fb-row"><div class="fb-label">Coût livraisons</div><div class="fb-val">294k F</div></div>
+          <div class="fb-row"><div class="fb-label">Pertes faux leads</div><div class="fb-val bad">89k F</div></div>
+        </div>
+        <div class="rcard">
+          <div class="rcard-title">Vs mois précédent</div>
+          <div class="fb-row"><div class="fb-label">Revenu</div><div class="fb-val good">+18%</div></div>
+          <div class="fb-row"><div class="fb-label">Faux leads</div><div class="fb-val good">-23pt</div></div>
+          <div class="fb-row"><div class="fb-label">Taux confirm.</div><div class="fb-val good">+11pt</div></div>
+          <div class="fb-row"><div class="fb-label">ROAS</div><div class="fb-val good">+0.6×</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Motifs d'annulation ce mois</div>
+        <div class="motif-row"><div class="motif-label">Pas répondu (3×)</div><div class="motif-bar-w"><div class="motif-bar-f" style="width:38%;"></div></div><div class="motif-pct">38%</div></div>
+        <div class="motif-row"><div class="motif-label">Annulé par client</div><div class="motif-bar-w"><div class="motif-bar-f" style="width:27%;background:var(--amber);"></div></div><div class="motif-pct">27%</div></div>
+        <div class="motif-row"><div class="motif-label">Faux numéro</div><div class="motif-bar-w"><div class="motif-bar-f" style="width:20%;"></div></div><div class="motif-pct">20%</div></div>
+        <div class="motif-row"><div class="motif-label">Hors zone livraison</div><div class="motif-bar-w"><div class="motif-bar-f" style="width:15%;background:var(--blue);"></div></div><div class="motif-pct">15%</div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL APPEL -->
+<div class="modal-overlay" id="callModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Appel en cours</div>
+      <div class="modal-close" onclick="closeModal()">×</div>
+    </div>
+    <div class="modal-client" id="modalClient"></div>
+    <div class="script-box">
+      <div class="script-label">Script recommandé</div>
+      <div class="script-text" id="modalScript"></div>
+    </div>
+    <div class="result-btns">
+      <div class="res-btn confirmed" id="btn-confirmed" onclick="selectResult('confirmed')">Confirmé</div>
+      <div class="res-btn recall" id="btn-recall" onclick="selectResult('recall')">Rappel</div>
+      <div class="res-btn failed" id="btn-failed" onclick="selectResult('failed')">Annulé</div>
+    </div>
+    <textarea class="modal-notes" placeholder="Note (motif annulation, heure rappel...)"></textarea>
+    <button class="modal-submit" onclick="submitCall()">Enregistrer et passer au suivant</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const leads = [
+  { id:1, name:'Aminata Diallo', product:'Robe bazin rouge 6m', amount:'18 500', city:'Dakar Plateau', wait:3, priority:'urgent', status:'new', closeuse:'Fatou', source:'Retargeting panier' },
+  { id:2, name:'Oumar Traoré', product:'Sneakers taille 42', amount:'24 000', city:'Abidjan Cocody', wait:8, priority:'warm', status:'new', closeuse:'Fatou', source:'Lookalike 1%' },
+  { id:3, name:'Mariam Koné', product:'Kit soin visage', amount:'12 000', city:'Bamako ACI', wait:22, priority:'urgent', status:'new', closeuse:'Fatou', source:'Intérêts larges' },
+  { id:4, name:'Ibrahima Sow', product:'Parfum 100ml Oud', amount:'15 000', city:'Dakar Medina', wait:5, priority:'warm', status:'new', closeuse:'Rokhaya', source:'Retargeting panier' },
+  { id:5, name:'Fatoumata Ba', product:'Sac cuir noir', amount:'32 000', city:'Conakry Ratoma', wait:11, priority:'normal', status:'new', closeuse:'Fatou', source:'Lookalike 1%' },
+  { id:6, name:'Cheikh Ndiaye', product:'Robe bazin bleue 4m', amount:'9 500', city:'Dakar Parcelles', wait:18, priority:'urgent', status:'new', closeuse:'Mariama', source:'Notoriété Abidjan' },
+  { id:7, name:'Khadija Bâ', product:'Chaussures talon 38', amount:'14 000', city:'Abidjan Yopougon', wait:2, priority:'warm', status:'new', closeuse:'Fatou', source:'Lookalike 1%' },
+  { id:8, name:'Moussa Keita', product:'Montre bracelet cuir', amount:'28 000', city:'Dakar Almadies', wait:14, priority:'normal', status:'new', closeuse:'Kadiatou', source:'Intérêts larges' },
+];
+
+const recalls = [
+  { id:9, name:'Seydou Coulibaly', product:'Tissu bogolan 5m', amount:'11 000', city:'Bamako Hippodrome', wait:0, priority:'warm', status:'recall', closeuse:'Fatou', recallTime:'14h00', source:'Retargeting' },
+  { id:10, name:'Aissatou Diallo', product:'Parfum 50ml Rose', amount:'8 500', city:'Conakry Kaloum', wait:0, priority:'normal', status:'recall', closeuse:'Fatou', recallTime:'15h30', source:'Lookalike 1%' },
+  { id:11, name:'Mamadou Bah', product:'Robe wax imprimé', amount:'13 000', city:'Dakar Grand Yoff', wait:0, priority:'warm', status:'recall', closeuse:'Rokhaya', recallTime:'16h00', source:'Notoriété' },
+  { id:12, name:'Ndeye Sarr', product:'Kit beauté naturel', amount:'19 500', city:'Dakar Sicap', wait:0, priority:'urgent', status:'recall', closeuse:'Fatou', recallTime:'13h45', source:'Retargeting' },
+];
+
+const done = [
+  { id:13, name:'Awa Diop', product:'Bazin blanc 8m', amount:'22 000', city:'Dakar HLM', status:'confirmed', closeuse:'Fatou' },
+  { id:14, name:'Lamine Seck', product:'Sneakers v2', amount:'24 000', city:'Abidjan', status:'failed', closeuse:'Fatou', reason:'Faux numéro' },
+  { id:15, name:'Rokhaya Fall', product:'Sac à main', amount:'18 000', city:'Dakar', status:'confirmed', closeuse:'Fatou' },
+];
+
+const allCmds = [
+  ...leads.slice(0,3).map(l => ({...l, status:'confirmed', deliveryStatus:'en_livraison'})),
+  { id:20, name:'Binta Diallo', product:'Robe bazin', amount:'16 000', city:'Dakar', status:'delivered', deliveryStatus:'livré', closeuse:'Rokhaya' },
+  { id:21, name:'Samba Gueye', product:'Parfum Oud', amount:'15 000', city:'Dakar', status:'delivered', deliveryStatus:'livré', closeuse:'Fatou' },
+  { id:22, name:'Adja Ndiaye', product:'Chaussures', amount:'14 000', city:'Thiès', status:'failed', deliveryStatus:'annulé', closeuse:'Mariama' },
+];
+
+const scripts = {
+  default: "Bonjour, je suis Fatou de la boutique. Je vous appelle concernant votre commande de [produit] d'un montant de [montant] FCFA. Vous êtes toujours intéressé(e) ? Je confirme votre adresse de livraison à [ville] — est-ce correct ?"
+};
+
+let selectedResult = null;
+let currentLead = null;
+let currentView = 'closeuse';
+
+function priorityColor(p) {
+  if(p==='urgent') return 'var(--red)';
+  if(p==='warm') return 'var(--amber)';
+  return 'var(--text2)';
+}
+
+function waitLabel(w, status) {
+  if(status==='recall') return '';
+  if(w<=5) return `<span class="lead-time urgent">${w} min — urgent</span>`;
+  if(w<=15) return `<span class="lead-time">${w} min</span>`;
+  return `<span class="lead-time urgent">${w} min — rappeler vite</span>`;
+}
+
+function statusBadge(s, reason) {
+  const map = {
+    new: '<span class="status-pill sp-new">Nouveau</span>',
+    urgent: '<span class="status-pill sp-urgent">Urgent</span>',
+    recall: '<span class="status-pill sp-recall">Rappel</span>',
+    confirmed: '<span class="status-pill sp-confirmed">Confirmé</span>',
+    failed: '<span class="status-pill sp-failed">Annulé</span>',
+    delivered: '<span class="status-pill sp-delivered">Livré</span>',
+    en_livraison: '<span class="status-pill sp-recall">En livraison</span>',
+  };
+  return map[s] || '';
+}
+
+function renderQueue() {
+  const el = document.getElementById('leadQueue');
+  if(!el) return;
+  el.innerHTML = leads.map(l => `
+    <div class="lead-row ${l.priority}" onclick="openCall(${l.id})">
+      <div>
+        <div class="lead-name">${l.name}</div>
+        <div class="lead-product">${l.product} · Source: ${l.source}</div>
+      </div>
+      <div>
+        <div class="lead-amount">${l.amount} F</div>
+        <div class="lead-city">${l.city}</div>
+      </div>
+      <div>${statusBadge(l.status)}</div>
+      <div>${waitLabel(l.wait, l.status)}</div>
+      <button class="call-btn" onclick="event.stopPropagation();openCall(${l.id})">Appeler</button>
+    </div>
+  `).join('');
+}
+
+function renderRecalls() {
+  const el = document.getElementById('recallQueue');
+  if(!el) return;
+  el.innerHTML = recalls.map(l => `
+    <div class="lead-row ${l.priority}" onclick="openCall(${l.id})">
+      <div>
+        <div class="lead-name">${l.name}</div>
+        <div class="lead-product">${l.product}</div>
+      </div>
+      <div>
+        <div class="lead-amount">${l.amount} F</div>
+        <div class="lead-city">${l.city}</div>
+      </div>
+      <div>${statusBadge('recall')}</div>
+      <div><span class="lead-time" style="color:var(--amber);">Rappel ${l.recallTime}</span></div>
+      <button class="call-btn" onclick="event.stopPropagation();openCall(${l.id})">Appeler</button>
+    </div>
+  `).join('');
+}
+
+function renderDone() {
+  const el = document.getElementById('doneQueue');
+  if(!el) return;
+  el.innerHTML = done.map(l => `
+    <div class="lead-row normal">
+      <div>
+        <div class="lead-name">${l.name}</div>
+        <div class="lead-product">${l.product}</div>
+      </div>
+      <div>
+        <div class="lead-amount">${l.amount} F</div>
+        <div class="lead-city">${l.city}</div>
+      </div>
+      <div>${statusBadge(l.status)}</div>
+      <div>${l.reason ? `<span style="font-size:11px;color:var(--text2);">${l.reason}</span>` : ''}</div>
+      <div></div>
+    </div>
+  `).join('');
+}
+
+function renderCommandes() {
+  const el = document.getElementById('allCommandes');
+  if(!el) return;
+  el.innerHTML = allCmds.map(l => `
+    <div class="lead-row normal">
+      <div>
+        <div class="lead-name">${l.name}</div>
+        <div class="lead-product">${l.product} · ${l.closeuse}</div>
+      </div>
+      <div>
+        <div class="lead-amount">${l.amount} F</div>
+        <div class="lead-city">${l.city}</div>
+      </div>
+      <div>${statusBadge(l.deliveryStatus || l.status)}</div>
+      <div></div>
+      <div></div>
+    </div>
+  `).join('');
+}
+
+function renderCloseusesRanking() {
+  const data = [
+    { name:'Fatou Sow', role:'Senior', rate:78, appels:142, color:'bar-green' },
+    { name:'Rokhaya Diop', role:'Senior', rate:71, appels:128, color:'bar-green' },
+    { name:'Mariama Bah', role:'Junior', rate:54, appels:97, color:'bar-amber' },
+    { name:'Kadiatou Kouyaté', role:'Débutante', rate:38, appels:84, color:'bar-red' },
+  ];
+  const el = document.getElementById('closeusesRanking');
+  if(!el) return;
+  el.innerHTML = data.map((c,i) => `
+    <div class="closeuse-row">
+      <div>
+        <div class="cl-name">${i===0?'🥇 ':''}${c.name}</div>
+        <div class="cl-role">${c.role}</div>
+      </div>
+      <div>
+        <div class="bar-wrap"><div class="bar-fill ${c.color}" style="width:${c.rate}%;"></div></div>
+      </div>
+      <div class="cl-rate" style="color:${c.rate>=70?'var(--green)':c.rate>=50?'var(--amber)':'var(--red)'};">${c.rate}%</div>
+      <div class="cl-appels">${c.appels} appels</div>
+    </div>
+  `).join('');
+}
+
+function renderHourChart() {
+  const el = document.getElementById('hourChart');
+  if(!el) return;
+  const hours = [2,1,0,0,0,0,1,3,4,5,6,4,3,4,5,6,7,8,12,15,18,14,9,4];
+  const max = Math.max(...hours);
+  el.innerHTML = hours.map((v,i) => `
+    <div style="display:flex;flex-direction:column;align-items:center;flex:1;gap:2px;">
+      <div class="mini-bar" style="background:${i>=18&&i<=21?'var(--green)':'var(--bg3)'};height:${Math.max(4,v/max*70)}px;width:100%;"></div>
+      ${i%4===0?`<span style="font-size:9px;color:var(--text2);">${i}h</span>`:''}
+    </div>
+  `).join('');
+}
+
+function renderMyScoreChart() {
+  const el = document.getElementById('myScoreChart');
+  if(!el) return;
+  const weeks = [65, 71, 75, 78];
+  const max = 100;
+  el.innerHTML = weeks.map((v,i) => `
+    <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">
+      <span style="font-size:10px;color:var(--green);">${v}%</span>
+      <div style="width:100%;height:${v*0.5}px;background:var(--green);border-radius:3px 3px 0 0;opacity:${0.5+i*0.17};"></div>
+    </div>
+  `).join('');
+}
+
+function openCall(id) {
+  const lead = [...leads, ...recalls].find(l => l.id === id);
+  if(!lead) return;
+  currentLead = lead;
+  selectedResult = null;
+  document.querySelectorAll('.res-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('modalTitle').textContent = `Appel — ${lead.name}`;
+  document.getElementById('modalClient').innerHTML = `
+    <div class="mc-row-m"><span class="mc-key">Client</span><span class="mc-val">${lead.name}</span></div>
+    <div class="mc-row-m"><span class="mc-key">Produit</span><span class="mc-val">${lead.product}</span></div>
+    <div class="mc-row-m"><span class="mc-key">Montant</span><span class="mc-val">${lead.amount} F</span></div>
+    <div class="mc-row-m"><span class="mc-key">Ville</span><span class="mc-val">${lead.city}</span></div>
+    <div class="mc-row-m"><span class="mc-key">Source pub</span><span class="mc-val">${lead.source}</span></div>
+  `;
+  document.getElementById('modalScript').innerHTML = `"Bonjour, je suis Fatou de la boutique. Je vous appelle concernant votre commande de <strong>${lead.product}</strong> — ${lead.amount} FCFA. Vous êtes toujours intéressé(e) ? Je note votre adresse à ${lead.city} — c'est bien ça ?"`;
+  document.getElementById('callModal').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('callModal').classList.remove('open');
+  currentLead = null;
+}
+
+function selectResult(r) {
+  selectedResult = r;
+  document.querySelectorAll('.res-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('btn-'+r).classList.add('selected');
+}
+
+function submitCall() {
+  if(!selectedResult) { showToast('Sélectionne un résultat d\'abord'); return; }
+  const msgs = { confirmed:'Commande confirmée !', recall:'Rappel programmé', failed:'Annulation enregistrée' };
+  showToast(msgs[selectedResult]);
+  closeModal();
+  if(selectedResult === 'confirmed') {
+    leads.splice(leads.findIndex(l=>l.id===currentLead?.id),1);
+    done.unshift({...currentLead, status:'confirmed'});
+    document.getElementById('queueBadge').textContent = leads.length;
+    document.getElementById('doneBadge').textContent = done.length;
+    renderQueue();
+  }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+name)?.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  event?.currentTarget?.classList.add('active');
+}
+
+function switchView(v) {
+  currentView = v;
+  document.querySelectorAll('.vt-btn').forEach(b => b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('sidebar-closeuse').style.display = v==='closeuse' ? '' : 'none';
+  document.getElementById('sidebar-marchand').style.display = v==='marchand' ? '' : 'none';
+  document.getElementById('avatarInitials').textContent = v==='closeuse' ? 'FS' : 'MK';
+
+  if(v==='closeuse') {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-queue').classList.add('active');
+    document.querySelectorAll('#sidebar-closeuse .nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelector('#sidebar-closeuse .nav-item').classList.add('active');
+  } else {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-dashboard').classList.add('active');
+    document.querySelectorAll('#sidebar-marchand .nav-item').forEach(n => n.classList.remove('active'));
+    document.querySelector('#sidebar-marchand .nav-item').classList.add('active');
+  }
+}
+
+function filterLeads(val) {
+  const sorted = [...leads];
+  if(val==='urgent') sorted.sort((a,b) => b.wait - a.wait);
+  if(val==='high') sorted.sort((a,b) => parseInt(b.amount.replace(/\s/g,'')) - parseInt(a.amount.replace(/\s/g,'')));
+  const el = document.getElementById('leadQueue');
+  if(el) el.innerHTML = '';
+  const tmp = leads.splice(0, leads.length, ...sorted);
+  renderQueue();
+}
+
+// Init
+renderQueue();
+renderRecalls();
+renderDone();
+renderCommandes();
+renderCloseusesRanking();
+renderHourChart();
+renderMyScoreChart();
+</script>
+</body>
+</html>
